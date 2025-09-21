@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лабораторная работа №2: Определение начальной скорости тела, брошенного горизонтально</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --neon-cyan: #00f5ff;
+            --neon-purple: #a239ca;
+            --neon-pink: #ff00ff;
+            --dark-bg: #0a0a1a;
+            --dark-card: #11112a;
+            --dark-border: #222244;
+        }
+        
+        body {
+            background-color: var(--dark-bg);
+            color: var(--neon-cyan);
+            font-family: 'Courier New', monospace;
+        }
+        
+        .neon-text {
+            text-shadow: 
+                0 0 5px var(--neon-cyan),
+                0 0 10px var(--neon-cyan);
+        }
+        
+        .neon-border {
+            border: 2px solid var(--neon-cyan);
+            box-shadow: 
+                0 0 5px var(--neon-cyan),
+                0 0 10px var(--neon-cyan);
+        }
+        
+        .glow-button {
+            background: transparent;
+            border: 2px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+            transition: all 0.3s ease;
+            box-shadow: 
+                0 0 5px var(--neon-cyan),
+                0 0 10px var(--neon-cyan);
+        }
+        
+        .glow-button:hover {
+            background-color: rgba(0, 245, 255, 0.1);
+            box-shadow: 
+                0 0 15px var(--neon-cyan),
+                0 0 25px var(--neon-cyan),
+                0 0 35px var(--neon-cyan);
+        }
+        
+        .formula {
+            background-color: rgba(17, 17, 42, 0.7);
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 4px solid var(--neon-purple);
+            margin: 15px 0;
+            font-size: 1.1rem;
+        }
+        
+        .step-container {
+            background-color: rgba(17, 17, 42, 0.6);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+            border: 1px solid var(--dark-border);
+        }
+        
+        .step-title {
+            color: var(--neon-purple);
+            border-bottom: 1px solid var(--dark-border);
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+        }
+        
+        .result-box {
+            background: linear-gradient(145deg, #11112a, #0a0a1a);
+            border: 1px solid var(--neon-pink);
+            box-shadow: 
+                0 0 10px var(--neon-pink),
+                0 0 20px var(--neon-pink);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            margin: 20px 0;
+            border-radius: 8px;
+            border: 1px solid var(--dark-border);
+        }
+        
+        .table-container table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .table-container th,
+        .table-container td {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid var(--dark-border);
+        }
+        
+        .table-container th {
+            background-color: rgba(17, 17, 42, 0.8);
+            color: var(--neon-purple);
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .table-container tr:nth-child(even) {
+            background-color: rgba(34, 34, 68, 0.3);
+        }
+        
+        .table-container tr:hover {
+            background-color: rgba(0, 245, 255, 0.1);
+        }
+        
+        .input-field {
+            background-color: rgba(17, 17, 42, 0.7);
+            border: 1px solid var(--dark-border);
+            color: var(--neon-cyan);
+            padding: 10px;
+            border-radius: 6px;
+            width: 100%;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            box-shadow: 0 0 10px var(--neon-cyan);
+        }
+        
+        .control-panel {
+            background-color: rgba(17, 17, 42, 0.7);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 1px solid var(--dark-border);
+        }
+        
+        .experiment-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .experiment-item {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .btn-group button {
+            flex: 1;
+        }
+        
+        .section-title {
+            color: var(--neon-purple);
+            border-bottom: 2px solid var(--neon-cyan);
+            padding-bottom: 8px;
+            margin: 30px 0 20px 0;
+            position: relative;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 80px;
+            height: 2px;
+            background-color: var(--neon-cyan);
+        }
+        
+        .error-message {
+            color: var(--neon-pink);
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .success-message {
+            color: var(--neon-cyan);
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .icon {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            margin-right: 8px;
+            background-color: var(--neon-cyan);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.7; }
+            50% { opacity: 1; }
+            100% { opacity: 0.7; }
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .toggle-switch-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #333;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .toggle-switch-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        .toggle-switch input:checked + .toggle-switch-slider {
+            background-color: var(--neon-cyan);
+        }
+        
+        .toggle-switch input:checked + .toggle-switch-slider:before {
+            transform: translateX(26px);
+        }
+    </style>
+</head>
+<body class="min-h-screen p-6">
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-10">
+            <h1 class="text-4xl md:text-5xl neon-text font-bold mb-4">Лабораторная работа №2</h1>
+            <h2 class="text-2xl md:text-3xl text-neon-purple">Определение начальной скорости тела, брошенного горизонтально</h2>
+            <p class="text-gray-300 mt-4">Используя метод свободного падения для определения начальной скорости</p>
+        </div>
+
+        <!-- Purpose and Equipment -->
+        <div class="section-title">Цель работы и приборы</div>
+        <div class="bg-opacity-20 bg-white p-6 rounded-lg border border-neon-purple">
+            <div class="grid md:grid-cols-2 gap-6">
+                <div>
+                    <h3 class="text-xl font-bold text-neon-purple mb-3">Цель работы:</h3>
+                    <p class="text-gray-300">
+                        Определить начальную скорость тела, брошенного горизонтально, с помощью измерений высоты падения и дальности полета.
+                    </p>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-neon-purple mb-3">Приборы и материалы:</h3>
+                    <ul class="text-gray-300 list-disc pl-5 space-y-2">
+                        <li>Стенд с желобом</li>
+                        <li>Маркер (шарик)</li>
+                        <li>Линейка</li>
+                        <li>Лист белой бумаги</li>
+                        <li>Карандаш</li>
+                        <li>Разметочный инструмент</li>
+                        <li>Настольный кронштейн</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Theory Section -->
+        <div class="section-title">Теория</div>
+        <div class="formula">
+            Тело, брошенное горизонтально, движется по вертикали равноускоренно с ускорением свободного падения \( g \), а по горизонтали — равномерно с начальной скоростью \( v_0 \). 
+            <br><br>
+            Время падения тела с высоты \( h \): 
+            $$ t = \sqrt{\frac{2h}{g}} $$
+            <br><br>
+            Начальная скорость тела: 
+            $$ v_0 = \frac{l}{t} = l \cdot \sqrt{\frac{g}{2h}} $$
+            <br><br>
+            Где:
+            <ul class="mt-3">
+                <li>\( h \) — высота падения (м)</li>
+                <li>\( l \) — горизонтальное расстояние (м)</li>
+                <li>\( g \) — ускорение свободного падения (\(9.81 \, \text{м/с}^2\))</li>
+                <li>\( v_0 \) — начальная скорость (м/с)</li>
+            </ul>
+        </div>
+
+        <!-- Control Panel -->
+        <div class="control-panel neon-border">
+            <h3 class="text-xl font-bold mb-4 text-neon-purple">Экспериментальные данные</h3>
+            
+            <div class="mb-6">
+                <label class="block mb-2 text-neon-cyan">Ускорение свободного падения g (м/с²):</label>
+                <input type="number" id="g-value" class="input-field" value="9.81" step="0.01" min="9.7" max="9.9">
+            </div>
+
+            <div class="mb-6">
+                <label class="block mb-2 text-neon-cyan">Количество экспериментов:</label>
+                <div class="flex items-center">
+                    <input type="range" id="exp-count" min="3" max="10" value="5" class="w-32 mr-4">
+                    <span id="exp-count-value" class="text-neon-cyan w-8">5</span>
+                </div>
+            </div>
+
+            <div id="experiments-container">
+                <!-- Experiments will be generated here -->
+            </div>
+
+            <div class="btn-group">
+                <button id="calculate-btn" class="glow-button">Рассчитать</button>
+                <button id="reset-btn" class="glow-button">Сбросить</button>
+                <button id="export-btn" class="glow-button">Экспорт</button>
+            </div>
+        </div>
+
+        <!-- Results Table -->
+        <div class="section-title">Результаты экспериментов</div>
+        <div class="table-container">
+            <table id="results-table">
+                <thead>
+                    <tr>
+                        <th>№ опыта</th>
+                        <th>Высота h, м</th>
+                        <th>Дальность l, м</th>
+                        <th>Начальная скорость v₀, м/с</th>
+                    </tr>
+                </thead>
+                <tbody id="results-body">
+                    <!-- Results will be generated here -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Calculations Section -->
+        <div class="section-title">Пошаговые расчеты</div>
+        <div id="calculations-container">
+            <!-- Step-by-step calculations will be generated here -->
+        </div>
+
+        <!-- Average and Error Calculation -->
+        <div class="section-title">Статистическая обработка</div>
+        <div class="result-box">
+            <div class="flex flex-col md:flex-row gap-6 mb-6">
+                <div class="flex-1">
+                    <h4 class="text-lg font-bold text-neon-purple mb-3">Среднее значение начальной скорости:</h4>
+                    <p id="avg-speed" class="text-2xl font-bold neon-text">0.00 м/с</p>
+                </div>
+                <div class="flex-1">
+                    <h4 class="text-lg font-bold text-neon-purple mb-3">Среднеквадратичная погрешность:</h4>
+                    <p id="error" class="text-2xl font-bold neon-text">0.00 м/с</p>
+                </div>
+                <div class="flex-1">
+                    <h4 class="text-lg font-bold text-neon-purple mb-3">Окончательный результат:</h4>
+                    <p id="final-result" class="text-2xl font-bold neon-text">0.00 ± 0.00 м/с</p>
+                </div>
+            </div>
+            
+            <div class="bg-opacity-30 bg-white p-4 rounded-lg">
+                <h5 class="text-neon-purple font-bold mb-2">Формулы для расчета погрешности:</h5>
+                <div class="formula">
+                    $$ \Delta v = \sqrt{\frac{\sum_{i=1}^{n}(v_i - \bar{v})^2}{n(n-1)}} $$
+                    <br>
+                    $$ v = \bar{v} \pm \Delta v $$
+                </div>
+            </div>
+        </div>
+
+        <!-- Control Question -->
+        <div class="section-title">Контрольный вопрос</div>
+        <div class="bg-opacity-20 bg-white p-6 rounded-lg border border-neon-purple">
+            <p class="text-lg mb-4"><strong>Почему в проведенных опытах нельзя менять уровень, с которого шарик соскальзывает по желобу?</strong></p>
+            <p class="text-gray-300">
+                Уровень, с которого шарик соскальзывает, определяет начальную высоту падения h. 
+                Если менять этот уровень, то меняется время падения t, и соответственно, изменяется начальная скорость v₀, 
+                которая должна оставаться постоянной для всех опытов. Для получения достоверных результатов 
+                необходимо сохранять одинаковые начальные условия для всех измерений.
+            </p>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center mt-12 text-gray-500 text-sm">
+            <p>Лабораторная работа №2: Определение начальной скорости тела, брошенного горизонтально</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize the experiment container
+            const expCountSlider = document.getElementById('exp-count');
+            const expCountValue = document.getElementById('exp-count-value');
+            const experimentsContainer = document.getElementById('experiments-container');
+            
+            // Update the count display
+            expCountValue.textContent = expCountSlider.value;
+            
+            // Update experiments when slider changes
+            expCountSlider.addEventListener('input', function() {
+                expCountValue.textContent = this.value;
+                generateExperiments(parseInt(this.value));
+            });
+            
+            // Generate experiments based on count
+            function generateExperiments(count) {
+                experimentsContainer.innerHTML = '';
+                
+                for (let i = 1; i <= count; i++) {
+                    const experimentDiv = document.createElement('div');
+                    experimentDiv.className = 'experiment-row';
+                    experimentDiv.innerHTML = `
+                        <div class="experiment-item">
+                            <label class="block mb-2 text-neon-cyan">Опыт ${i} - Высота h, м:</label>
+                            <input type="number" class="input-field h-value" placeholder="Например: 0.5" step="0.01" min="0.1" max="2.0" value="${(0.5 + Math.random() * 0.5).toFixed(2)}">
+                        </div>
+                        <div class="experiment-item">
+                            <label class="block mb-2 text-neon-cyan">Опыт ${i} - Дальность l, м:</label>
+                            <input type="number" class="input-field l-value" placeholder="Например: 1.2" step="0.01" min="0.5" max="3.0" value="${(1.2 + Math.random() * 0.8).toFixed(2)}">
+                        </div>
+                    `;
+                    experimentsContainer.appendChild(experimentDiv);
+                }
+            }
+            
+            // Generate initial experiments
+            generateExperiments(parseInt(expCountSlider.value));
+            
+            // Calculate button
+            document.getElementById('calculate-btn').addEventListener('click', function() {
+                calculateResults();
+            });
+            
+            // Reset button
+            document.getElementById('reset-btn').addEventListener('click', function() {
+                const inputs = document.querySelectorAll('.input-field');
+                inputs.forEach(input => {
+                    if (input.classList.contains('h-value') || input.classList.contains('l-value')) {
+                        input.value = '';
+                    }
+                });
+                document.getElementById('avg-speed').textContent = '0.00 м/с';
+                document.getElementById('error').textContent = '0.00 м/с';
+                document.getElementById('final-result').textContent = '0.00 ± 0.00 м/с';
+                document.getElementById('calculations-container').innerHTML = '';
+                document.getElementById('results-body').innerHTML = '';
+            });
+            
+            // Export button
+            document.getElementById('export-btn').addEventListener('click', function() {
+                const results = [];
+                const hValues = document.querySelectorAll('.h-value');
+                const lValues = document.querySelectorAll('.l-value');
+                const gValue = document.getElementById('g-value').value;
+                
+                for (let i = 0; i < hValues.length; i++) {
+                    results.push({
+                        experiment: i + 1,
+                        h: hValues[i].value,
+                        l: lValues[i].value,
+                        v0: calculateV0(hValues[i].value, lValues[i].value, gValue)
+                    });
+                }
+                
+                const csvContent = "text/csv;charset=utf-8," + 
+                    "Номер опыта,Высота h (м),Дальность l (м),Начальная скорость v₀ (м/с)\n" +
+                    results.map(row => 
+                        `${row.experiment},${row.h},${row.l},${row.v0.toFixed(4)}`
+                    ).join("\n");
+                
+                const encodedUri = encodeURI(csvContent);
+                const link = document.createElement("a");
+                link.setAttribute("href", encodedUri);
+                link.setAttribute("download", "lab2_results.csv");
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            });
+            
+            // Calculate function
+            function calculateResults() {
+                const hValues = Array.from(document.querySelectorAll('.h-value')).map(el => parseFloat(el.value));
+                const lValues = Array.from(document.querySelectorAll('.l-value')).map(el => parseFloat(el.value));
+                const gValue = parseFloat(document.getElementById('g-value').value);
+                
+                // Validate inputs
+                if (hValues.some(h => isNaN(h) || h <= 0) || lValues.some(l => isNaN(l) || l <= 0)) {
+                    alert("Пожалуйста, введите корректные значения для всех параметров!");
+                    return;
+                }
+                
+                if (gValue <= 0) {
+                    alert("Ускорение свободного падения должно быть положительным!");
+                    return;
+                }
+                
+                // Calculate v0 for each experiment
+                const v0Values = [];
+                for (let i = 0; i < hValues.length; i++) {
+                    v0Values.push(calculateV0(hValues[i], lValues[i], gValue));
+                }
+                
+                // Calculate average
+                const avgV0 = v0Values.reduce((sum, v) => sum + v, 0) / v0Values.length;
+                
+                // Calculate standard error
+                const variance = v0Values.reduce((sum, v) => sum + Math.pow(v - avgV0, 2), 0) / v0Values.length;
+                const stdDev = Math.sqrt(variance);
+                const error = stdDev / Math.sqrt(v0Values.length);
+                
+                // Display results in table
+                const resultsBody = document.getElementById('results-body');
+                resultsBody.innerHTML = '';
+                
+                for (let i = 0; i < hValues.length; i++) {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${i + 1}</td>
+                        <td>${hValues[i].toFixed(3)}</td>
+                        <td>${lValues[i].toFixed(3)}</td>
+                        <td>${v0Values[i].toFixed(3)}</td>
+                    `;
+                    resultsBody.appendChild(row);
+                }
+                
+                // Display average and error
+                document.getElementById('avg-speed').textContent = `${avgV0.toFixed(3)} м/с`;
+                document.getElementById('error').textContent = `${error.toFixed(3)} м/с`;
+                document.getElementById('final-result').textContent = `${avgV0.toFixed(3)} ± ${error.toFixed(3)} м/с`;
+                
+                // Display step-by-step calculations
+                displayStepByStepCalculations(hValues, lValues, v0Values, gValue, avgV0, error);
+            }
+            
+            // Calculate initial velocity
+            function calculateV0(h, l, g) {
+                const t = Math.sqrt((2 * h) / g);
+                return l / t;
+            }
+            
+            // Display step-by-step calculations
+            function displayStepByStepCalculations(hValues, lValues, v0Values, gValue, avgV0, error) {
+                const calculationsContainer = document.getElementById('calculations-container');
+                calculationsContainer.innerHTML = '';
+                
+                for (let i = 0; i < hValues.length; i++) {
+                    const stepDiv = document.createElement('div');
+                    stepDiv.className = 'step-container';
+                    
+                    const h = hValues[i];
+                    const l = lValues[i];
+                    const v0 = v0Values[i];
+                    const t = Math.sqrt((2 * h) / gValue);
+                    
+                    // Создаем содержимое с формулами
+                    stepDiv.innerHTML = `
+                        <h3 class="step-title">Опыт ${i + 1}: h = ${h.toFixed(3)} м, l = ${l.toFixed(3)} м</h3>
+                        <div class="formula">
+                            Время падения: 
+                            $$ t = \\sqrt{\\frac{2h}{g}} = \\sqrt{\\frac{2 \\cdot ${h.toFixed(3)}}{${gValue}}} = \\sqrt{${(2*h/gValue).toFixed(5)}} = ${t.toFixed(4)} \\, \\text{с} $$
+                        </div>
+                        <div class="formula">
+                            Начальная скорость: 
+                            $$ v_0 = \\frac{l}{t} = \\frac{${l.toFixed(3)}}{${t.toFixed(4)}} = ${v0.toFixed(4)} \\, \\text{м/с} $$
+                        </div>
+                    `;
+                    
+                    calculationsContainer.appendChild(stepDiv);
+                }
+                
+                // Добавляем статистику
+                const statsDiv = document.createElement('div');
+                statsDiv.className = 'step-container';
+                
+                // Формируем строку для суммы квадратов отклонений
+                let sumSquaredDiffs = "";
+                for (let i = 0; i < v0Values.length; i++) {
+                    if (i > 0) sumSquaredDiffs += " + ";
+                    sumSquaredDiffs += `(${v0Values[i].toFixed(4)} - ${avgV0.toFixed(4)})^2`;
+                }
+                
+                statsDiv.innerHTML = `
+                    <h3 class="step-title">Статистическая обработка</h3>
+                    <div class="formula">
+                        Среднее значение: 
+                        $$ \\bar{v} = \\frac{\\sum_{i=1}^{n} v_i}{n} = \\frac{${v0Values.map(v => v.toFixed(4)).join(' + ')}}{${v0Values.length}} = ${avgV0.toFixed(4)} \\, \\text{м/с} $$
+                    </div>
+                    <div class="formula">
+                        Среднеквадратичная погрешность: 
+                        $$ \\Delta v = \\sqrt{\\frac{\\sum_{i=1}^{n}(v_i - \\bar{v})^2}{n(n-1)}} = \\sqrt{\\frac{${sumSquaredDiffs}}{${v0Values.length} \\cdot (${v0Values.length - 1})}} = ${error.toFixed(4)} \\, \\text{м/с} $$
+                    </div>
+                    <div class="formula">
+                        Окончательный результат: 
+                        $$ v = \\bar{v} \\pm \\Delta v = ${avgV0.toFixed(3)} \\pm ${error.toFixed(3)} \\, \\text{м/с} $$
+                    </div>
+                `;
+                
+                calculationsContainer.appendChild(statsDiv);
+                
+                // Сообщаем MathJax о новых элементах
+                if (typeof MathJax !== 'undefined') {
+                    MathJax.typesetPromise([calculationsContainer]).catch(err => console.error("MathJax Error:", err));
+                }
+            }
+        });
+    </script>
+</body>
+</html>
